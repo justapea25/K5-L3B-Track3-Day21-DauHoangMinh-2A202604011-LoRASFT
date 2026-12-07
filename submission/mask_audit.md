@@ -1,5 +1,3 @@
-<!-- auto --> (bước 1 tự sinh file này; viết phần nhận xét của bạn ở cuối rồi xoá dòng auto)
-
 # Mask audit · A-0002 · decision 3/4
 
 Người dùng: Lo lx-0260 bi tre, doi sang xe khac phu hop giup toi.
@@ -40,4 +38,4 @@ Người dùng: Lo lx-0260 bi tre, doi sang xe khac phu hop giup toi.
 
 ## Nhận xét của bạn
 
-<!-- 3–5 câu: phần nào bị loại, vì sao tool result không được tính loss, điều gì xảy ra nếu dùng mode "everything". -->
+Ở mode `decision`, loss chỉ rơi vào 37/1194 token (3.1%): đúng một khối `<tool_call>…</tool_call><|im_end|>` là quyết định tiếp theo của model; system prompt, câu của user, các lượt assistant trước và mọi tool result đều là context (xám). Tool result không được tính loss vì đó là dữ liệu do database/tool trả về chứ không phải thứ model phải sinh ra; nếu train lên nó, model sẽ học cách tự "bịa" kết quả tool thay vì gọi tool rồi đọc kết quả thật. Mode `everything` tính loss trên cả 1194 token, nên phần lớn gradient đi vào việc học thuộc system prompt và dữ liệu database, trong khi phần quyết định chỉ chiếm vài phần trăm. Kiểm tra cũng cho thấy prompt lúc inference là prefix của text lúc train; ngược lại, nếu render cả trajectory một lần thì chỉ 1/4 lượt giữ được prefix (template Qwen3 viết lại các lượt cũ), nên mỗi quyết định phải là một dòng riêng.
