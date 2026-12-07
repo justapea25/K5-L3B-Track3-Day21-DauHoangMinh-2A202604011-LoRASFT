@@ -3,7 +3,7 @@
 Nhóm: Dau Hoang Minh (cá nhân) · Máy: Colab T4 (train + bước 3) · Mac M1 (bước 4: llama-server b12977, Metal) · Adapter: live do nhóm train
 Đường: LogiX · Model: Qwen3-0.6B
 Repo: K5-L3B-Track3-Day21-DauHoangMinh-2A202604011-LoRASFT · Thành viên và đóng góp: xem `TEAM.md`
-Link adapter / GGUF: https://drive.google.com/drive/folders/18qR1rWCjijS6AEMz6IQYCBDmqPgjxAxN (adapter `n21-lora/`, `n21-Q8_0.gguf`, `n21-Q4_K_M.gguf`) · Công cụ AI đã dùng: Claude Code (Claude Opus 5.5): setup môi trường, viết notebook Colab, debug lỗi
+Link adapter / GGUF: https://drive.google.com/drive/folders/18qR1rWCjijS6AEMz6IQYCBDmqPgjxAxN (adapter `n21-lora/`, `n21-f16.gguf`, `n21-Q8_0.gguf`, `n21-Q4_K_M.gguf`) · Công cụ AI đã dùng: Claude Code (Claude Opus 5.5): setup môi trường, viết notebook Colab, debug lỗi
 
 ## 1 · Mask audit
 Mỗi dòng train chỉ tính loss trên quyết định cuối cùng của model (khối `<tool_call>` + `<|im_end|>`, khoảng 3% token); system prompt, câu hỏi, các lượt trước và tool result chỉ là context. Tool result bị loại vì nó là "lời của thế giới": train lên nó sẽ dạy model tự bịa observation. Prompt lúc chấm là prefix của text lúc train nên train và inference nhìn thấy cùng một định dạng.
