@@ -9,8 +9,12 @@
 | both-sql-few | r=16 α=32 all-linear lr 0.0002 · tool+sql · 10,092,544 params · 1407 rows · 14.0 min | sql | few | 60 | 0.89 | 0.85 | 1.00 | 567 |
 | both-sql-zero | r=16 α=32 all-linear lr 0.0002 · tool+sql · 10,092,544 params · 1407 rows · 14.0 min | sql | zero | 60 | 0.98 | 0.98 | 1.00 | 295 |
 | both-tool-zero | r=16 α=32 all-linear lr 0.0002 · tool+sql · 10,092,544 params · 1407 rows · 14.0 min | tool | zero | 60 | 0.98 | 0.98 | 1.00 | 3454 |
+| lr5e-4-tool-zero | r=16 α=32 all-linear lr 0.0005 · tool · 10,092,544 params · 1040 rows · 11.2 min | tool | zero | 60 | 1.00 | 1.00 | 1.00 | 3396 |
+| lr5e-5-tool-zero | r=16 α=32 all-linear lr 5e-05 · tool · 10,092,544 params · 1040 rows · 11.2 min | tool | zero | 60 | 0.94 | 0.90 | 1.00 | 3615 |
 | qv-sql-few | r=70 α=140 ['q_proj', 'v_proj'] lr 0.0002 · tool · 10,035,200 params · 1040 rows · 9.0 min | sql | few | 60 | 0.31 | 0.30 | 1.00 | 1661 |
 | qv-tool-zero | r=70 α=140 ['q_proj', 'v_proj'] lr 0.0002 · tool · 10,035,200 params · 1040 rows · 9.0 min | tool | zero | 60 | 0.94 | 0.88 | 1.00 | 3568 |
+| r4-tool-zero | r=4 α=32 all-linear lr 0.0002 · tool · 2,523,136 params · 1040 rows · 11.2 min | tool | zero | 60 | 0.91 | 0.90 | 1.00 | 3832 |
+| r64-tool-zero | r=64 α=32 all-linear lr 0.0002 · tool · 40,370,176 params · 1040 rows · 11.3 min | tool | zero | 60 | 0.99 | 0.98 | 1.00 | 3434 |
 
 ## Export: có / không gửi enable_thinking=false
 

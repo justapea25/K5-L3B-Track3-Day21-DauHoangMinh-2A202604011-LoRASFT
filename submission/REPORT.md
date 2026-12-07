@@ -45,6 +45,18 @@ Chat template nằm trong GGUF (`template_in_gguf: true`). Bản f16 và Q8_0 gi
 ## 6 · Bonus
 Mọi run đều là `live`, chạy trên cùng 60 dev task mỗi contract, k = 3, batch 4, temperature 0.7 như bước 3 (`steps/bonus_eval.py`, `results/bonus/summary.md`). Base không chạy lại vì cùng model, cùng task, cùng seed thì cho đúng số cũ.
 
+**Micro-sweep rank × learning rate** (mỗi run chỉ đổi một thứ so với main r=16, lr 2e-4; α giữ 32; contract tool, prompt zero)
+
+| run | r | lr | tham số | pass^1 | pass^k | tok / solved | train loss TB |
+|---|---|---|---|---|---|---|---|
+| r4 | 4 | 2e-4 | 2.52M | 0.91 | 0.90 | 3832 | 0.058 |
+| main | 16 | 2e-4 | 10.09M | 0.99 | 0.98 | 3393 | — (run chính không lưu số này) |
+| r64 | 64 | 2e-4 | 40.37M | 0.99 | 0.98 | 3434 | 0.055 |
+| lr5e-5 | 16 | 5e-5 | 10.09M | 0.94 | 0.90 | 3615 | 0.099 |
+| lr5e-4 | 16 | 5e-4 | 10.09M | 1.00 | 1.00 | 3396 | 0.059 |
+
+Trục rank: từ r=4 lên r=16 thì pass^k tăng 0.90 → 0.98 (5 task). r=4 hỏng chủ yếu ở các bước thay đổi state: gán xe nhưng không đổi trạng thái xe (6 lần), nói "đã gán" mà database chưa đổi (4 lần). Lên r=64 không tăng thêm (0.98) dù tham số gấp 4, nên với 1040 dòng train thì r=16 là đủ. Trục learning rate: lr 5e-5 học chưa tới sau 1 epoch, train loss trung bình cao gấp đôi (0.099) và pass^k chỉ 0.90. lr 5e-4 đạt 1.00, nhưng so với 0.98 của main chỉ hơn đúng 1 task, nằm trong mức nhiễu nên tôi không coi là tốt hơn. Kết luận của sweep: r=16, lr 2e-4 nằm ở vùng đã bão hoà. Giảm một bậc ở trục nào (r=4 hay lr 5e-5) cũng mất khoảng 0.08, còn tăng một bậc thì không cải thiện rõ. Cả 5 run đều có format 1.00 nên khác biệt nằm ở quyết định, không ở định dạng. Lưu ý: α cố định 32 nên đổi r cũng đổi luôn hệ số α/r (8 / 2 / 0.5). Đây là cách chạy mặc định của lab, mỗi lần đổi một flag, nên phần rank không tách được ảnh hưởng của rank với ảnh hưởng của hệ số α/r.
+
 **Train cả hai contract** (`--contracts tool sql`, 1407 rows, 14.0 phút, 10.09M tham số)
 
 | adapter | tool · zero | sql · few | sql · zero |
