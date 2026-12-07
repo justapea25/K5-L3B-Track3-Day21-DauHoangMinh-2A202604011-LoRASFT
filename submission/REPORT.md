@@ -41,3 +41,35 @@ Chat template nằm trong GGUF (`template_in_gguf: true`). Bản f16 và Q8_0 gi
 - Dev task là dữ liệu synthetic cùng kiểu câu với train (chỉ khác `task_id`), nên 0.98 là kết quả trong cùng phân phối, chưa nói được gì về câu hỏi thật của người dùng.
 - Bước 3 chạy trên Colab T4 (PyTorch, fp32), bước 4 chạy trên Mac M1 (llama.cpp Metal) và chỉ 30 task: so sánh trước/sau export là khác cả máy lẫn backend.
 - Chỉ train một cấu hình (r=16, lr 2e-4, 1 epoch), không chọn theo dev, nên không biết đây có phải cấu hình tốt nhất.
+
+## 6 · Bonus
+Mọi run đều là `live`, chạy trên cùng 60 dev task mỗi contract, k = 3, batch 4, temperature 0.7 như bước 3 (`steps/bonus_eval.py`, `results/bonus/summary.md`). Base không chạy lại vì cùng model, cùng task, cùng seed thì cho đúng số cũ.
+
+**Train cả hai contract** (`--contracts tool sql`, 1407 rows, 14.0 phút, 10.09M tham số)
+
+| adapter | tool · zero | sql · few | sql · zero |
+|---|---|---|---|
+| base | 0.27 (few, prompt tốt nhất) | 0.17 | — |
+| main (chỉ tool) | 0.98 | 0.25 | — |
+| both (tool + sql) | 0.98 | 0.85 | 0.98 |
+
+Khi train cả hai contract thì không còn contract nào "chưa train" để làm regression check như bước 3. Regression lúc này phải đo bằng cách so từng contract với adapter chuyên biệt của nó trên cùng task ID: thêm dữ liệu SQL không làm tool-call tụt (0.98 → 0.98, pass^1 0.99 → 0.98). SQL thì tăng mạnh (0.17 → 0.85 few, 0.98 zero) và tốn ít token hơn hẳn (567 và 295 token / task giải được, so với 1668 của main). Muốn biết adapter có làm hỏng khả năng chung của model hay không thì cần một bộ đo nằm ngoài cả hai contract (ví dụ câu hỏi thường hoặc một benchmark chung), lab này tôi chưa có nên chưa kết luận được phần đó.
+
+**`q_proj,v_proj` so với all-linear ở số tham số tương đương** (r=70, α=140: 10.04M tham số, so với 10.09M của all-linear r=16)
+
+| target | tham số | tool · zero pass^k (pass^1) | sql · few pass^k | thời gian train |
+|---|---|---|---|---|
+| all-linear r=16 | 10.09M | 0.98 (0.99) | 0.25 | 11.8 phút |
+| q_proj,v_proj r=70 | 10.04M | 0.88 (0.94) | 0.30 | 9.0 phút |
+
+Cùng ngân sách tham số, chỉ adapt attention kém hơn all-linear 0.10 pass^k trên contract được train (6/60 task), dù loss cuối vẫn xuống gần 0 (0.005). Kết quả này khớp với "LoRA Without Regret": phần lớn khả năng nằm ở các lớp MLP, nên LoRA chỉ trên attention học kém hơn, dồn rank cao vào q/v cũng không bù lại được. SQL chênh 0.25 → 0.30 chỉ khoảng 3 task nên tôi coi là nhiễu.
+
+**Export không gửi `enable_thinking=false`** (`--no-template-kwargs`, 30 task như bước 4)
+
+| file | pass^k có kwargs | pass^k không kwargs (pass^1) |
+|---|---|---|
+| n21-f16.gguf | 1.00 | 0.33 (0.40) |
+| n21-Q8_0.gguf | 1.00 | 0.27 (0.41) |
+| n21-Q4_K_M.gguf | 0.77 | 0.20 (0.37) |
+
+GGUF vẫn mang chat template, nhưng nếu không gửi `enable_thinking=false` thì template không chèn khối `<think>\n\n</think>` rỗng vào cuối prompt. Lúc train thì lượt assistant cuối luôn có khối rỗng này, nên prompt lúc chấm không còn là prefix của text lúc train. Model rơi vào chế độ thinking và tự viết suy luận, nên số token sinh trung bình tăng từ 93 lên 229. Ở Q8_0, 42/90 lần thử kết thúc mà "không có câu trả lời cuối", trong đó 33 lần sinh đủ 160 token tối đa, tức hết ngân sách giữa chừng (bản có kwargs: 0/90). Các lỗi còn lại là gọi `update_status` trước `get_shipment`. Trọng số không đổi, chỉ đổi template, mà pass^k rơi từ 1.00 xuống 0.27. Vì vậy khi deploy, cấu hình template phải đi cùng adapter.
