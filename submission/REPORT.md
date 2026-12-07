@@ -1,15 +1,15 @@
 # LAB 21 · Báo cáo (1 trang)
 
-Nhóm: [điền tên thành viên] · Máy: [điền: Colab T4 / GPU / Mac / CPU] · Adapter: [điền: live do nhóm train / recorded của GV]
-Đường: [điền: LogiX / tự do: dữ liệu của nhóm, benchmark của nhóm, hay cả hai] · Model: [điền: Qwen3-0.6B hoặc model nhóm chọn]
-Repo: [điền tên repo theo SUBMISSION.md] · Thành viên và đóng góp: xem `TEAM.md`
-Link adapter / GGUF: [điền link HF hoặc Drive] · Công cụ AI đã dùng: [điền, hoặc "không"]
+Nhóm: Dau Hoang Minh (cá nhân) · Máy: Colab T4 (train + eval) · Adapter: live do nhóm train
+Đường: LogiX · Model: Qwen3-0.6B
+Repo: K5-L3B-Track3-Day21-DauHoangMinh-2A202604011-LoRASFT · Thành viên và đóng góp: xem `TEAM.md`
+Link adapter / GGUF: [điền link HF hoặc Drive] · Công cụ AI đã dùng: Claude Code (Claude Opus 5.5): setup môi trường, viết code notebook train và đánh giá model
 
 ## 1 · Mask audit
 [viết 2–3 câu: phần nào được tính loss, phần nào bị loại, vì sao]
 
 ## 2 · Train
-Config: [điền r, α, target modules, lr, epochs] · rows: [số] · thời gian: [số] phút.
+Config: r=16, α=32, all-linear, lr 2e-4, 1 epoch (fp16, Colab T4, 130 steps) · rows: 1040 · thời gian: 11.8 phút.
 [viết 1–2 câu: loss nói gì, và vì sao không dùng nó để kết luận]
 
 ## 3 · Base vs adapted trên cùng dev task / benchmark item IDs (k = [số])

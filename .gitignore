@@ -10,3 +10,5 @@ out/
 .DS_Store
 data/custom/
 examples/free/orders.jsonl
+playground/
+playground/
